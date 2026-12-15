@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mykyta Fomin, AI &amp; Data Engineer: the city</title>
+<meta name="description" content="Mykyta Fomin builds AI tools that help people use company data and keeps the systems behind them running.">
+
+<meta name="theme-color" content="#10192e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d5cdc0" media="(prefers-color-scheme: light)">
+<link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="./favicon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
+<script>
+// An estimate without location or network: latitude follows the time zone, and clock time stands in for solar time.
+function daylightTheme(date, zone = '', scene = false) {
+  const south = /^(Australia\/|Pacific\/Auckland$|Africa\/Johannesburg$|America\/Sao_Paulo$|America\/Argentina\/|America\/Santiago$)/.test(zone);
+  const latitude = (south ? -35 : 50) * Math.PI / 180;
+  const day = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000);
+  const declination = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (day - 81) / 365.2422);
+  const halfDay = Math.acos(Math.max(-1, Math.min(1, -Math.tan(latitude) * Math.tan(declination)))) * 12 / Math.PI;
+  const sunrise = Math.max(4.5, 12 - halfDay), sunset = Math.min(21.5, 12 + halfDay);
+  const hour = date.getHours() + date.getMinutes() / 60;
+  if (scene) {
+    const smooth = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3-2*x); };
+    return 1 - smooth((hour-sunrise+1/3)/(2/3)) + smooth((hour-sunset+1/3)/(2/3));
+  }
+  return hour >= sunrise && hour < sunset ? 'light' : 'dark';
+}
+(() => {
+  let t = null;
+  try { t = sessionStorage.getItem('portfolio-theme-session'); } catch {}
+  const d = document.documentElement;
+  d.classList.add('js');
+  d.dataset.theme = t === 'dark' || t === 'light' ? t : daylightTheme(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.content = d.dataset.theme === 'dark' ? '#10192e' : '#d5cdc0');
+  // Reserve the full screen for the map, landmarks and the two older role links.
+  const h = location.hash.slice(1);
+  if (['city', 'about', 'ai', 'prediction', 'images', 'data', 'tidk', 'logistics', 'content', 'approach', 'tooling', 'tools', 'contact', 'ai-engineer', 'data-engineer'].includes(h)) d.classList.add('expanded');
+})();
+</script>
+<link rel="preload" href="./assets/fonts/inter-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/inter-latin-ext-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: 'Host Grotesk'; font-style: normal; font-weight: 400 600; font-display: swap; src: url('./assets/fonts/host-grotesk-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Host Grotesk'; font-style: normal; font-weight: 400 600; font-display: swap; src: url('./assets/fonts/host-grotesk-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Atkinson Hyperlegible Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url('./assets/fonts/atkinson-hyperlegible-mono-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Atkinson Hyperlegible Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url('./assets/fonts/atkinson-hyperlegible-mono-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./assets/fonts/inter-latin-ext-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./assets/fonts/inter-latin-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./assets/fonts/newsreader-latin-ext-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./assets/fonts/newsreader-latin-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+</style>
+<link rel="stylesheet" href="./assets/site.css">
+<link rel="stylesheet" href="./assets/city-ui.css">
+<link rel="canonical" href="https://fomin.works/">
+<meta property="og:title" content="Mykyta Fomin — AI &amp; Data Engineer">
+<meta property="og:description" content="AI agents that answer from company data, and the data platforms underneath them.">
+<meta property="og:url" content="https://fomin.works/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fomin.works/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Mykyta Fomin, AI &amp; Data Engineer. A day model city on a career plinth.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#doc" id="skip">Skip to the résumé</a>
+
+<!-- ================= HERO & INTERACTIVE 3D CITY ================= -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="site-header">
+      <a href="./" aria-label="fomin.works — Mykyta Fomin, home" class="header-domain">
+        <svg width="28" height="28" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><use href="./assets/swift.svg#swift"/></svg>
+      </a>
+      <div class="header-right">
+        <a class="header-link header-link--cv" href="./media/mykyta-fomin-cv.pdf" download aria-label="Download CV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download CV</a>
+        <div class="header-controls">
+          <button type="button" class="theme-toggle" id="themeBtn" aria-label="Switch to night" title="Switch between day and night">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <g id="sun-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path id="moon-icon" d="M21 13.6A9 9 0 0 1 10.4 3 9 9 0 1 0 21 13.6Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-body">
+      <div class="hero-name-block" id="top">
+        <div class="hero-name-mask">
+          <h1 class="hero-name">Mykyta Fomin</h1>
+        </div>
+        <p class="hero-role">AI &amp; Data Engineer<span class="role-loc"> · Poznań, Poland</span></p>
+        <p class="hero-focus">
+          <span class="focus-label">Current focus</span>
+          <span class="focus-lead">Forward-deployed engineering</span>
+          <span>I help client teams use AI agents to build, test and ship software.</span>
+        </p>
+      </div>
+
+      <!-- the city: framed here, full screen when expanded -->
+      <div class="city-stage" id="stage" role="region" aria-label="Interactive 3D city model. Drag to turn, or expand to explore landmarks.">
+        <canvas class="city-canvas" id="gl" tabindex="0" role="img" aria-label="A model city. Each landmark opens one part of the résumé; the same stops are listed as buttons below."></canvas>
+        <div class="city-stage-mist" aria-hidden="true"></div>
+        <div id="labels"></div>
+
+        <div class="city-hud-top">
+          <button type="button" class="city-expand-btn city-expand-btn--open" id="expandBtn" aria-label="Explore city in full screen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"/>
+              <polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/>
+              <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+            <span>Explore city</span>
+          </button>
+
+          <div class="city-active-readout" id="readout" aria-hidden="true">
+            <div class="city-readout-num" id="readoutNum"></div>
+            <div class="city-readout-name" id="readoutName"></div>
+          </div>
+          <button type="button" class="walk-action" id="walkExit" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/></svg>
+            <span>Exit walk</span>
+          </button>
+          <div class="city-expanded-controls">
+            <button type="button" class="theme-toggle" id="expandedThemeBtn" aria-label="Switch to night">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><use href="#sun-icon"/></svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><use href="#moon-icon"/></svg>
+            </button>
+            <button type="button" class="city-expand-btn" id="collapseBtn" aria-label="Back to page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              <span>Back<span class="back-detail"> to page</span></span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="walk-action" id="walkBtn" aria-label="Walk the city" aria-describedby="walkInstructions" title="Drag onto a street or choose a starting point" hidden>
+          <span class="walker" aria-hidden="true"></span>Walk
+        </button>
+        <span hidden id="walkInstructions">Drag the walker onto a street, or activate to choose a starting point.</span>
+        <span class="walk-notice" id="walkNotice" role="status"></span>
+        <template id="walkUI">
+          <div class="walk-ui">
+            <div class="walk-choice">
+              <span id="walkPrompt" role="status">Choose a highlighted street</span>
+              <button type="button" id="walkStart" aria-describedby="walkPrompt">Start here</button>
+            </div>
+            <div id="walkMarker" aria-hidden="true"><span></span></div>
+            <div id="walkFigure" class="walker" aria-hidden="true"></div>
+            <div class="walk-controls">
+              <div id="walkPad" aria-hidden="true"><span></span></div>
+              <span id="walkHelp" class="city-hint"></span>
+              <button type="button" id="walkNearby" class="walk-action" hidden>
+                <span></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <svg id="walkPlan" viewBox="-61 -52 122 104" aria-hidden="true">
+                <path class="walk-water" d="M-59 -50h22V8h-22z"/>
+                <path class="walk-roads"/>
+                <path class="walk-heading" d="M0 -7L5 5 0 3-5 5Z"/>
+              </svg>
+            </div>
+          </div>
+        </template>
+
+        <div class="zoom">
+          <button class="hud-btn" type="button" data-zoom="0.8" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="hud-btn" type="button" data-zoom="1.25" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button class="hud-btn" type="button" data-turn="0.5" aria-label="Turn the city" title="Turn the city">
+            <svg class="icon-turn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>
+            <svg class="icon-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/></svg>
+          </button>
+        </div>
+
+        <aside id="panel" aria-labelledby="panel-kind" inert>
+          <div class="panel-head">
+            <h2 id="panel-kind"></h2>
+            <span class="count" id="panel-count"></span>
+            <button class="slider-btn" type="button" id="prevBtn" aria-label="Previous landmark" title="Previous landmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="slider-btn" type="button" id="nextBtn" aria-label="Next landmark" title="Next landmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <button class="slider-btn" type="button" id="closeBtn" aria-label="Back to the whole city" title="Back to the whole city"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+          <span id="landmark-status" class="visually-hidden" role="status"></span>
+          <div id="panel-body" tabindex="-1"></div>
+        </aside>
+
+        <div class="city-hud-bottom">
+          <span class="city-hint" id="hint">Drag to turn · Click to expand</span>
+          <button type="button" id="motionBtn" aria-label="Pause city animation" title="Pause city animation">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/><path class="play" d="M6 3l15 9-15 9Z"/></svg>
+          </button>
+          <div class="city-rail">
+            <button type="button" id="railPrev" class="rail-btn" aria-label="Scroll to earlier landmarks" aria-controls="destination-list">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <nav id="destinations" class="city-landmark-bar" aria-label="Landmarks"><ol id="destination-list"></ol></nav>
+            <button type="button" id="railNext" class="rail-btn" aria-label="Scroll to later landmarks" aria-controls="destination-list">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= FRAMED RÉSUMÉ SHEET ================= -->
+<div id="page"></div>
+<main id="doc" class="sheet-container" tabindex="-1">
+  <article class="resume-sheet">
+    <p class="nogl-note">This browser couldn’t start the 3D city. You can read the full résumé below.</p>
+
+    <!-- introduction -->
+    <aside class="principle-note screen-only" id="note-taste" aria-label="Taste" tabindex="-1">
+      <div class="principle-heading">
+        <strong>Taste</strong>
+        <a href="#taste">Back to the four principles</a>
+      </div>
+      <p>A city is a fun way to explore my work. It’s a slow way to look up a job title. You can scroll past it and read the whole résumé.</p>
+    </aside>
+    <header class="sheet-section sheet-section--intro" id="about" data-stop="about">
+      <p class="cv-meta"><span>AI &amp; Data Engineer</span><span>Poznań, Poland</span></p>
+      <h2 class="section-label">
+        <svg class="cv-mark" width="24" height="24" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><use href="./assets/swift.svg#swift"/></svg>
+        <span class="cv-name">Mykyta Fomin</span>
+        <span class="screen-only">Profile</span>
+      </h2>
+      <div class="section-content">
+        <p class="intro-lead lead">I build AI tools that help people find answers in their company’s data. <span class="muted">I also build and run the pipelines that keep the data up to date.</span></p>
+        <p class="intro-links links">
+          <span class="profile-links">
+            <a href="https://www.linkedin.com/in/mykyta-fomin/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://github.com/nix-x-xon" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="./media/mykyta-fomin-cv.pdf" download>Download CV</a>
+          </span>
+        </p>
+        <p class="cv-contact"><a href="https://fomin.works/">fomin.works</a><a href="https://www.linkedin.com/in/mykyta-fomin/">linkedin.com/in/mykyta-fomin</a><a href="https://github.com/nix-x-xon">github.com/nix-x-xon</a></p>
+      </div>
+    </header>
+
+    <aside class="principles screen-only" id="principles" aria-label="A personal view">
+      <p class="principles-claim">I think engineers who rely on technical skills alone will become irrelevant.</p>
+      <p class="principles-links">I’d bet on <a id="taste" href="#note-taste">taste</a>, <a id="ownership" href="#note-ownership">ownership</a>, <a id="vision" href="#note-vision">product vision</a> and <a id="sense" href="#note-sense">common sense</a>.</p>
+    </aside>
+
+    <!-- what I build -->
+    <section class="sheet-section sheet-section--ruled" data-reveal aria-labelledby="d-projects">
+      <h2 class="section-label" id="d-projects">What I build</h2>
+      <div class="section-content">
+        <div class="capability-list">
+          <article class="capability-item" id="ai" data-stop="ai" style="transition-delay: 0ms;">
+            <h3 class="capability-title">AI agents</h3>
+            <p class="capability-desc">I design feedback loops so agents can review their results and adjust what they do on the next run. I build both single-task agents and multi-agent systems with several layers of coordination.</p>
+          </article>
+          <article class="capability-item" id="prediction" data-stop="prediction" style="transition-delay: 80ms;">
+            <h3 class="capability-title">Workflow automation</h3>
+            <p class="capability-desc">I help teams automate recurring work. First I decide which steps are worth automating. If AI would help, I choose a model for the job.</p>
+          </article>
+          <aside class="principle-note screen-only" id="note-vision" aria-label="Product vision" tabindex="-1">
+            <div class="principle-heading">
+              <strong>Product vision</strong>
+              <a href="#vision">Back to the four principles</a>
+            </div>
+            <p>For a design team, the job doesn’t end when someone clicks Generate. I want to know who signs off on the image and how the approved version gets to the client.</p>
+          </aside>
+          <article class="capability-item" id="images" data-stop="images" style="transition-delay: 160ms;">
+            <h3 class="capability-title">Creative production with AI</h3>
+            <p class="capability-desc">I start with what the creative team needs to deliver. I build AI tools the team uses to generate images, compose music and produce video. I connect those tools to the systems the team already uses for production, review and delivery.</p>
+          </article>
+          <aside class="principle-note screen-only" id="note-ownership" aria-label="Ownership" tabindex="-1">
+            <div class="principle-heading">
+              <strong>Ownership</strong>
+              <a href="#ownership">Back to the four principles</a>
+            </div>
+            <p>If the pipeline ran on time but the numbers are wrong, that’s still my problem.</p>
+          </aside>
+          <article class="capability-item" id="data" data-stop="data" style="transition-delay: 240ms;">
+            <h3 class="capability-title">Data engineering</h3>
+            <p class="capability-desc">I’ve built and run thousands of pipelines that process terabytes of data. When a job fails or the numbers look wrong, I trace the cause and reprocess the affected data.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- experience -->
+    <section class="sheet-section sheet-section--ruled" data-reveal aria-labelledby="d-experience">
+      <h2 class="section-label" id="d-experience">Experience</h2>
+      <div class="section-content">
+        <div class="experience-list">
+          <article class="experience-item" id="tidk" data-stop="tidk" style="transition-delay: 0ms;">
+            <div class="experience-header">
+              <h3 class="experience-company-role">TIDK <span class="experience-role">· Data Engineer</span></h3>
+              <p class="experience-dates"><span class="period"><time datetime="2022">2022</time> to present</span></p>
+            </div>
+            <ul class="experience-bullets">
+              <li>I work with clients to build and run AI tools, data systems and the services behind them.</li>
+              <li>I validate model outputs and enforce business rules with deterministic checks.</li>
+              <li>I track running costs and check whether I can reproduce a specific output. To test consistency, I compare outputs across repeated runs.</li>
+            </ul>
+          </article>
+
+          <aside class="principle-note screen-only" id="note-sense" aria-label="Common sense" tabindex="-1">
+            <div class="principle-heading">
+              <strong>Common sense</strong>
+              <a href="#sense">Back to the four principles</a>
+            </div>
+            <p>At Chart-Ekspres, I moved five manual workflows into shared spreadsheets. Reporting took 60% less time.</p>
+          </aside>
+          <article class="experience-item" id="logistics" data-stop="logistics" style="transition-delay: 100ms;">
+            <div class="experience-header">
+              <h3 class="experience-company-role">Chart-Ekspres <span class="experience-role">· Data Analyst</span></h3>
+              <p class="experience-dates"><span class="period"><time datetime="2020">2020</time> to <time datetime="2021">2021</time></span></p>
+            </div>
+            <ul class="experience-bullets">
+              <li>I moved five manual workflows into shared spreadsheets at a 30-person logistics company.</li>
+              <li>I built dashboards for fleet use, delivery times and route costs.</li>
+              <li>Reporting took 60% less time.</li>
+            </ul>
+          </article>
+
+          <article class="experience-item" id="content" data-stop="content" style="transition-delay: 200ms;">
+            <div class="experience-header">
+              <h3 class="experience-company-role">Freelance <span class="experience-role">· Content Manager &amp; Copywriter</span></h3>
+              <p class="experience-dates"><span class="period"><time datetime="2015">2015</time> to <time datetime="2019">2019</time></span></p>
+            </div>
+            <ul class="experience-bullets">
+              <li>I led a team of writers and managed content and SEO for online stores, news sites and landing pages.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- how I work -->
+    <section class="sheet-section sheet-section--ruled" data-reveal aria-labelledby="d-approach">
+      <h2 class="section-label" id="d-approach">How I work</h2>
+      <div class="section-content">
+        <div id="approach" data-stop="approach">
+          <ol class="steps-list">
+            <li class="step-item"><div><h3 class="step-title">Understand the problem.</h3> <p>I ask people how they do the work and look at the data they use. Then I write down what the system needs to do.</p></div></li>
+            <li class="step-item"><div><h3 class="step-title">Build with agents.</h3> <p>I give coding agents clear instructions, choose their tools and set limits on what they can change.</p></div></li>
+            <li class="step-item"><div><h3 class="step-title">Test against the requirements.</h3> <p>I review the code and run automated tests against the requirements we agreed on.</p></div></li>
+          </ol>
+        </div>
+
+        <article class="harness-note" id="tooling" data-stop="tooling">
+          <h3 class="harness-note-title">How I coordinate coding agents.</h3> <p>I built a tool to coordinate agents across Claude Code, Codex and pi. For each task, I decide what the agent should do and how I’ll check its work. I review the code changes and test results to see what needs a closer look.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- tools -->
+    <section class="sheet-section sheet-section--ruled" data-reveal aria-labelledby="d-tools">
+      <h2 class="section-label" id="d-tools">Tools</h2>
+      <div class="section-content" id="tools" data-stop="tools">
+        <dl class="tools-list">
+          <div class="tool-group"><dt class="tool-group-name">Languages</dt> <dd>Python, SQL and R are my strongest languages. They’re the ones I’ve used most in my data engineering work. For other languages, such as TypeScript or Rust, I guide coding agents and review their code.</dd></div>
+          <div class="tool-group"><dt class="tool-group-name">AI &amp; ML</dt> <dd>Agent workflows in production (LangGraph), RAG, decision models, world models and local inference. AI services on Azure, Google Cloud and AWS.</dd></div>
+          <div class="tool-group"><dt class="tool-group-name">Data engineering</dt> <dd>Databricks, Azure and Google Cloud data stacks. Data pipelines, SQL and NoSQL databases, and data ontologies.</dd></div>
+          <div class="tool-group"><dt class="tool-group-name">Analytics</dt> <dd>Power BI, Tableau and Looker.</dd></div>
+          <div class="tool-group"><dt class="tool-group-name">Application delivery</dt> <dd>I take applications from design through release. I check changes with automated tests and deploy them through CI/CD pipelines.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- contact and ask an AI -->
+    <section class="sheet-section sheet-section--ruled" data-reveal aria-labelledby="d-contact">
+      <h2 class="section-label" id="d-contact">Contact</h2>
+      <div class="section-content" id="contact" data-stop="contact">
+        <ul class="contact-list" aria-label="Contact links">
+          <li>
+            <span class="copy-email">
+              <span class="email-address">hi@fomin.works</span>
+              <button type="button" aria-label="Copy email address" title="Copy email address" hidden>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                  <g class="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></g>
+                  <path class="check" d="m4 12 5 5L20 6"/>
+                </svg>
+              </button>
+              <span class="visually-hidden" role="status"></span>
+            </span>
+          </li>
+          <li>
+            <a class="contact-row" href="https://www.linkedin.com/in/mykyta-fomin/" target="_blank" rel="noopener noreferrer">
+              <span class="contact-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="7.5" cy="7.5" r="1.75"/>
+                  <rect x="6" y="10.5" width="3" height="8" rx="0.6"/>
+                  <path d="M11.5 10.5h2.8v1.2c.6-.8 1.5-1.4 2.8-1.4 2.1 0 3.4 1.3 3.4 3.8v4.4h-3v-3.9c0-1.1-.5-1.8-1.5-1.8s-1.6.7-1.6 1.8v3.9h-2.9v-8Z"/>
+                </svg>
+              </span>
+              <span class="contact-text">
+                <span class="contact-link-label">LinkedIn</span>
+                <span class="contact-subline">Connect</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-row" href="https://github.com/nix-x-xon" target="_blank" rel="noopener noreferrer">
+              <span class="contact-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3a9 9 0 0 0-2.85 17.54c.45.08.62-.2.62-.43v-1.54c-2.52.55-3.05-1.08-3.05-1.08-.41-1.05-1-1.33-1-1.33-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.11.98 2.63.75.08-.58.31-.98.57-1.2-2.01-.23-4.13-1-4.13-4.48 0-.99.35-1.8.93-2.43-.09-.23-.4-1.15.09-2.4 0 0 .76-.24 2.48.93a8.6 8.6 0 0 1 4.52 0c1.72-1.17 2.48-.93 2.48-.93.49 1.25.18 2.17.09 2.4.58.63.93 1.44.93 2.43 0 3.49-2.12 4.25-4.14 4.47.33.28.61.83.61 1.67v2.48c0 .24.16.52.62.43A9 9 0 0 0 12 3Z"/>
+                </svg>
+              </span>
+              <span class="contact-text">
+                <span class="contact-link-label">GitHub</span>
+                <span class="contact-subline">Projects and code</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-row" href="./media/mykyta-fomin-cv.pdf" download>
+              <span class="contact-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z"/>
+                  <polyline points="14 3.5 14 7.5 18 7.5"/>
+                  <line x1="9.5" y1="12" x2="14.5" y2="12"/>
+                  <line x1="9.5" y1="15.5" x2="14.5" y2="15.5"/>
+                </svg>
+              </span>
+              <span class="contact-text">
+                <span class="contact-link-label">Download CV</span>
+                <span class="contact-subline">PDF</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- ask an AI about me -->
+        <div class="ai-block prompt">
+          <h3 class="ai-block-label">Ask an AI about me</h3>
+          <div class="prompt-box">
+            <div class="ai-tiles" role="group" aria-label="Open the prompt in an AI service">
+              <a class="ai-tile" data-service="ChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><svg class="chat-logo" aria-hidden="true" focusable="false"><use href="./assets/chat-logos.svg#chatgpt"/></svg><span>ChatGPT</span></a>
+              <a class="ai-tile" data-service="Claude" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer"><svg class="chat-logo" aria-hidden="true" focusable="false"><use href="./assets/chat-logos.svg#claude"/></svg><span>Claude</span></a>
+              <a class="ai-tile" data-service="Gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer"><svg class="chat-logo" aria-hidden="true" focusable="false"><use href="./assets/chat-logos.svg#gemini"/></svg><span>Gemini</span></a>
+              <a class="ai-tile" data-service="Grok" href="https://grok.com/" target="_blank" rel="noopener noreferrer"><svg class="chat-logo" aria-hidden="true" focusable="false"><use href="./assets/chat-logos.svg#grok"/></svg><span>Grok</span></a>
+            </div>
+
+            <div class="prompt-bottom-row">
+              <blockquote class="prompt-quote">Who is Mykyta Fomin (Poznań, AI &amp; Data Engineer)? Read https://fomin.works/llms-full.txt and check other public sources. What has he built, and what does he work on now?</blockquote>
+              <div class="prompt-copy-wrap">
+                <button type="button" class="copy-btn copy-prompt" aria-label="Copy prompt" title="Copy prompt" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="11" height="11" rx="2"/>
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>
+                  </svg>
+                </button>
+                <span class="copy-feedback" aria-hidden="true">Copied!</span>
+              </div>
+            </div>
+            <p class="prompt-hint" role="status">If a chat opens empty, copy and paste the prompt.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
+</main>
+
+<!-- ================= THE 12 LANDMARKS ================= -->
+<section class="landmarks-section" aria-label="City landmarks">
+  <div class="landmarks-header">
+    <p class="landmarks-sub">Select a building to open the 3D city at that place.</p>
+    <div class="landmarks-nav">
+      <button type="button" class="belt-switch" role="switch" aria-checked="false" aria-label="Auto / Manual control" aria-controls="landmarksTrack">
+        <span>Auto</span> <span class="belt-lever" aria-hidden="true"></span> <span>Manual</span>
+      </button>
+      <button type="button" class="slider-btn" id="sliderPrev" aria-controls="landmarksTrack" disabled aria-label="Previous landmarks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="slider-btn" id="sliderNext" aria-controls="landmarksTrack" disabled aria-label="Next landmarks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- cards are made from the landmark list in sites.js, so names never drift from the model -->
+  <div class="belt-window">
+    <ol class="landmarks-track" id="landmarksTrack"></ol>
+  </div>
+  <div class="belt-rollers" aria-hidden="true"></div>
+</section>
+
+<!-- One copy per site, populated by landmarks.js. Templates never fetch a hidden gallery image. -->
+<template id="map-label">
+  <button type="button" class="lbl" tabindex="-1" aria-hidden="true">
+    <span class="n"></span><span class="name"></span>
+  </button>
+</template>
+<template id="map-destination">
+  <li><button type="button" class="city-landmark-pill" aria-current="false">
+    <span class="city-landmark-pill-num"></span><span class="city-landmark-pill-name"></span>
+  </button></li>
+</template>
+<template id="landmark-card">
+  <li>
+    <a class="landmark-card" href="#city">
+      <div class="landmark-photo-wrap">
+        <img class="landmark-photo landmark-photo--light" alt="" width="640" height="400" loading="lazy" decoding="async">
+        <img class="landmark-photo landmark-photo--dark" alt="" width="640" height="400" loading="lazy" decoding="async">
+        <span class="landmark-num-badge"></span>
+      </div>
+      <div class="landmark-card-body">
+        <span class="landmark-card-name"></span>
+        <svg class="landmark-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+    </a>
+  </li>
+</template>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="footer-note footer-privacy">
+    <button type="button" class="footer-privacy-btn" aria-expanded="false" aria-controls="privacyNote">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3 5 6v5c0 4.4 2.9 8.3 7 9.5 4.1-1.2 7-5.1 7-9.5V6l-7-3Z"/>
+      </svg>
+      Privacy
+    </button>
+    <div class="privacy-pop" id="privacyNote" role="note" aria-label="Privacy">
+      <p><strong>Privacy.</strong> This page sets no cookies and runs no analytics or session recording in your browser. GitHub Pages hosts it, fonts included, and like any web host receives your IP address. The City view asks Open-Meteo for the weather in a city picked from your time zone, not your location. A prompt reaches an AI service only when you choose one. The theme and weather are kept for this tab only.</p>
+    </div>
+  </div>
+  <p class="footer-note weather-credit" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <path d="M7 20a4 4 0 1 1 .2-8A6 6 0 0 1 19 13a3.5 3.5 0 0 1-.5 7Z"/>
+      <path d="M6 9a4 4 0 0 1 6-3M8 1v1M2 4l1 1M1 9h1"/>
+    </svg>
+    <span><span class="weather-prefix">Weather based on </span><a href="https://open-meteo.com/">Open-Meteo</a></span>
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+  </p>
+</footer>
+
+<dialog id="chat-preview" aria-labelledby="chat-preview-title">
+  <header class="preview-head">
+    <h2 id="chat-preview-title" tabindex="-1" autofocus>Ask an AI about me</h2>
+    <button class="slider-btn preview-close" type="button" aria-label="Close preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="preview-body"></div>
+  <div class="preview-footer">
+    <div class="preview-services" role="group" aria-label="Choose an AI service"></div>
+    <p class="preview-help" aria-live="polite"></p>
+    <div class="preview-actions">
+      <button class="pill-btn preview-copy" type="button">Copy prompt</button>
+      <a href="https://chatgpt.com/" class="pill-btn pill-btn--primary preview-open" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+    </div>
+    <p class="preview-status" role="status"></p>
+  </div>
+</dialog>
+
+
+<script type="module" src="./assets/chat-prompt.js"></script>
+<link rel="modulepreload" href="./assets/app.js">
+<link rel="modulepreload" href="./assets/page.js">
+<link rel="modulepreload" href="./assets/navigation.js">
+<link rel="modulepreload" href="./assets/landmarks.js">
+<link rel="modulepreload" href="./assets/sites.js">
+<script type="module">
+// If a UI module is unavailable, release the pre-paint overlay so the résumé
+// remains readable even when the visitor followed a direct link to a building.
+const app = await import('./assets/app.js').catch(() => {
+  const root = document.documentElement;
+  root.classList.remove('js', 'expanded');
+  root.classList.add('nogl');
+});
+app?.start();
+</script>
+</body>
+</html>

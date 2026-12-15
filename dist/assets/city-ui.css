@@ -1,0 +1,577 @@
+/* ================= THE CITY: framed in the hero, full screen when expanded ================= */
+.city-stage {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  height: clamp(410px, 52vh, 680px);
+  height: clamp(410px, 52svh, 680px);
+  border-radius: 24px;
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 220ms ease, background-color 240ms ease;
+  contain: layout;
+}
+
+.city-stage:active { cursor: grabbing; }
+@media (hover: hover) and (pointer: fine) { .city-stage:hover { border-color: var(--accent); } }
+html:not(.js) .city-stage, html.nogl .city-stage { display: none; }
+html:not(.js) .hero-body, html.nogl .hero-body { grid-template-columns: 1fr; }
+html.expanded.focused .city-hint { opacity: 0; }
+
+/* framed, a vertical swipe still scrolls the page; full screen, every gesture belongs to the city */
+.city-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  outline-offset: -4px;
+}
+html.expanded .city-canvas { touch-action: none; }
+
+/* soft misty vignette at the edges of the tabletop model */
+.city-stage-mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 72% at 50% 52%, transparent 55%, var(--stage-bg) 100%);
+  transition: background 240ms ease;
+}
+
+.city-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Ink and amber distinguish the page/city action from hints and secondary controls. */
+.city-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: auto;
+  box-shadow: 0 2px 6px rgba(15, 18, 33, 0.16);
+}
+.city-expand-btn { color: var(--bg-sheet); background: var(--ink-primary); }
+.city-expand-btn svg { width: 16px; height: 16px; color: var(--accent); }
+[data-theme="dark"] .city-expand-btn { color: var(--bg-hero); background: var(--accent); }
+[data-theme="dark"] .city-expand-btn svg { color: inherit; }
+.city-expand-btn:focus-visible { box-shadow: 0 0 0 3px var(--bg-sheet); }
+
+.city-hud-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.city-hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-primary);
+  background: var(--stage-hud-bg);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  padding: 5px 9px;
+  border-radius: 8px;
+  transition: opacity 300ms ease;
+}
+
+#motionBtn { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the hint in place while WebGL starts. */
+  html:not(.enhanced) #motionBtn { visibility: hidden; }
+  html:not(.expanded) #motionBtn {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+    background: var(--stage-hud-bg); border: 1px solid var(--stage-hud-border);
+    border-radius: 50%; pointer-events: auto;
+  }
+}
+#motionBtn svg { width: 17px; height: 17px; }
+#motionBtn .play, #motionBtn.paused .pause { display: none; }
+#motionBtn.paused .play { display: block; }
+
+/* full-screen city */
+html.expanded { --city-footer-height: calc(32px + var(--safe-b)); }
+html.expanded .city-stage {
+  /* The fixed footer already includes the bottom safe area. */
+  --safe-b: 0px;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: calc(100vh - var(--city-footer-height) * var(--page-scale, 1));
+  height: calc(100dvh - var(--city-footer-height) * var(--page-scale, 1));
+  border-radius: 0;
+  border: none;
+  z-index: 100;
+}
+
+html.expanded .city-hud-top {
+  top: calc(22px + var(--safe-t));
+  left: calc(28px + var(--safe-l));
+  right: calc(28px + var(--safe-r));
+}
+
+html.expanded .city-hud-bottom {
+  left: calc(28px + var(--safe-l));
+  right: calc(28px + var(--safe-r));
+  bottom: calc(22px + var(--safe-b));
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.city-expanded-controls {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+html.expanded .city-expanded-controls { display: inline-flex; }
+html.expanded .city-expand-btn--open { display: none; }
+
+.city-rail, .zoom {
+  border: 1px solid var(--stage-hud-border);
+  background: var(--bg-sheet);
+}
+
+/* Keep the scroll controls separate from the numbered stops. */
+.city-rail {
+  display: none;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 999px;
+  padding: 3px;
+  box-shadow: 0 2px 8px rgba(15, 18, 33, 0.15);
+  pointer-events: auto;
+}
+html.expanded .city-rail { display: flex; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Bring the two edges of the expanded view into place without animating the canvas. */
+  html.expanded .city-rail, html.expanded .city-expanded-controls {
+    transition: opacity 160ms ease, transform 200ms var(--ease);
+  }
+  @starting-style {
+    html.expanded .city-rail { opacity: 0; transform: translateY(6px); }
+    html.expanded .city-expanded-controls { opacity: 0; transform: translateY(-4px); }
+  }
+  #stage:has(:focus-visible) :is(.city-rail, .city-expanded-controls, .zoom, #panel),
+  .theme-toggle:focus-visible::before { transition: none; }
+}
+.city-landmark-bar { min-width: 0; border-radius: 999px; overflow: hidden; }
+.city-landmark-bar ol {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+.city-landmark-bar ol::-webkit-scrollbar { display: none; }
+.city-landmark-bar li { flex: none; }
+.city-landmark-pill, .rail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  height: 38px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+.rail-btn { flex: none; position: relative; z-index: 1; width: 38px; padding: 0; }
+.rail-btn[aria-disabled="false"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto 0 100%;
+  width: 22px;
+  background: linear-gradient(to right, var(--bg-sheet), transparent);
+}
+#railNext::after { left: auto; right: 100%; transform: scaleX(-1); }
+.city-rail:focus-within .rail-btn::after { width: 10px; }
+.rail-btn svg { width: 18px; height: 18px; }
+.city-landmark-pill-num { color: var(--accent-ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.city-landmark-pill[aria-current="true"] { color: #2a231d; background: var(--accent); font-weight: 550; }
+.city-landmark-pill[aria-current="true"] .city-landmark-pill-num { color: inherit; }
+.city-landmark-pill:focus-visible, .rail-btn:focus-visible { outline-offset: -3px; outline-color: var(--ink-primary); }
+.city-landmark-pill[aria-current="true"]:focus-visible { outline-color: #2a231d; }
+.rail-btn[aria-disabled="true"], .slider-btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+
+.city-active-readout {
+  display: none;
+  margin-right: auto;
+  max-width: 320px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--stage-hud-bg);
+  border: 1px solid var(--stage-hud-border);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+html.expanded.focused .city-active-readout { display: flex; align-items: center; gap: 8px; }
+
+.city-readout-num {
+  font-size: 12px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .city-readout-num { color: var(--accent); }
+
+.city-readout-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+  color: var(--ink-primary);
+}
+
+/* landmark labels over the model (full screen only): HUD pills with a stem down to the building */
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; display: none; }
+html.expanded #labels { display: block; }
+html.expanded.focused #labels { display: none; }
+.lbl {
+  position: absolute; left: 0; top: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--stage-hud-border);
+  box-shadow: 0 1px 4px rgba(15, 18, 33, 0.22);
+  font-size: 12px; line-height: 16px;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  pointer-events: auto;
+  will-change: transform;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.lbl::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--stem, 14px); background: var(--stage-hud-border); pointer-events: none; }
+.lbl .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--accent-ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lbl .name { display: none; padding-right: 6px; }
+.lbl:is(:hover, :focus-visible, .hover) { border-color: var(--accent); background: var(--stage-hud-hover); }
+.lbl:is(:hover, :focus-visible, .hover) .name { display: inline; }
+.lbl.seen .n { background: var(--accent-soft); }
+
+/* Zoom and turn move with the edge of the landmark sheet. */
+.zoom {
+  position: absolute; z-index: 4;
+  right: calc(28px + var(--safe-r)); top: calc(76px + var(--safe-t));
+  display: none; padding: 2px;
+  border-radius: 22px;
+  box-shadow: 0 2px 8px rgba(15, 18, 33, 0.15);
+  transition: transform 320ms var(--ease);
+}
+html.expanded .zoom { display: grid; }
+html.expanded.focused .zoom { transform: translateX(calc(-1 * (var(--panel-w) + 16px))); }
+.hud-btn { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.hud-btn svg { width: 18px; height: 18px; }
+html.focused .icon-turn, html:not(.focused) .icon-map { display: none; }
+
+/* the résumé part for a landmark: a sheet of the page laid over the city */
+#panel {
+  position: absolute; z-index: 5;
+  top: calc(76px + var(--safe-t)); right: calc(28px + var(--safe-r));
+  max-height: calc(100% - 152px - var(--safe-t) - var(--safe-b));
+  width: var(--panel-w);
+  display: flex; flex-direction: column;
+  border-radius: 24px;
+  background: var(--bg-sheet);
+  border: 1px solid var(--stage-hud-border);
+  box-shadow: 0 24px 60px -28px rgba(15, 18, 33, 0.55);
+  transform: translateX(calc(100% + 40px)); visibility: hidden;
+  transition: transform 320ms var(--ease), visibility 320ms, background-color 240ms ease;
+}
+html.expanded.focused #panel { transform: none; visibility: visible; }
+html:not(.expanded) #panel { display: none; }
+.panel-head { display: flex; align-items: center; gap: 8px; padding: 18px 16px 14px 24px; border-bottom: 1px solid var(--rule-section); }
+#panel-kind { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-serif); font-size: 25px; line-height: 30px; letter-spacing: -1px; font-weight: 400; }
+.count { flex: none; margin-left: auto; margin-right: 4px; font-size: 13px; line-height: 18px; color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.panel-head .slider-btn { flex: none; }
+#prevBtn { border-radius: 50% 0 0 50%; }
+#nextBtn { border-radius: 0 50% 50% 0; margin-left: -7px; }
+#closeBtn { background: transparent; border: 1px solid var(--stage-hud-border); }
+#panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px 26px; overscroll-behavior: contain; }
+#panel-body:focus-visible { outline-offset: -3px; border-radius: 0 0 22px 22px; }
+#panel-body .sheet-section--intro { display: block; padding: 0; }
+#panel-body .harness-note { margin: 0; padding: 0; }
+#panel-body .intro-lead { font-size: 20px; line-height: 27px; letter-spacing: -0.5px; }
+#panel-body .intro-links { margin-top: 14px; }
+#panel-body .profile-links { column-gap: 14px; }
+#panel-body .section-label { display: none; }
+#panel-body .experience-header { flex-wrap: wrap; }
+#panel-body .capability-title, #panel-body .experience-company-role { font-family: var(--font-serif); font-size: 22px; line-height: 26px; letter-spacing: -0.6px; margin-bottom: 8px; }
+#panel-body .ai-block { margin-top: 32px; }
+
+/* Keep Privacy and the optional weather attribution together below the map and walk controls. */
+html.expanded .site-footer {
+  --footer-pad-t: 0px;
+  position: fixed;
+  z-index: 110;
+  inset: auto 0 0;
+  height: var(--city-footer-height);
+  padding: 0 max(8px, var(--safe-r)) var(--safe-b) max(8px, var(--safe-l));
+  border: 0;
+  flex-wrap: nowrap;
+  background: var(--bg-sheet);
+}
+html.expanded .footer-note { color: var(--ink-muted); }
+html.expanded .footer-privacy-btn:focus-visible { outline-offset: -2px; }
+html.expanded .privacy-pop p {
+  max-height: calc(100dvh - var(--city-footer-height) - var(--safe-t) - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 448px) {
+  html.expanded .site-footer { column-gap: 12px; }
+  html.expanded .weather-prefix { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html.expanded .weather-credit svg { display: block; }
+}
+
+/* Match the bottom-sheet breakpoint in app.js, including portrait screens under 501px tall. */
+@media (max-width: 760px) {
+  html.expanded .city-hud-top { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); top: calc(12px + var(--safe-t)); }
+  html.expanded .city-hud-bottom { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(8px + var(--safe-b)); }
+  html.expanded .city-hint { display: none; }
+  .zoom { display: none !important; }
+  .lbl { padding: 3px; }
+  .lbl:is(:hover, :focus-visible, .hover) .name { display: none; }
+  #panel-body { padding: 16px 18px 18px; }
+  .panel-head { padding: 12px 10px 10px 18px; }
+  #panel-kind { font-size: 21px; line-height: 26px; }
+}
+
+/* upright phones and small tablets: a bottom sheet above the landmark bar, only as tall as its text */
+@media (max-width: 760px) and (min-height: 501px), (max-width: 500px) and (orientation: portrait) {
+  /* Keep the landmark name in the toolbar, clear of the roof and the work area. */
+  html.expanded .city-hud-top { align-items: flex-start; gap: 8px; }
+  .city-expanded-controls { flex: none; }
+  html.expanded.focused .city-active-readout { min-height: 40px; padding: 5px 10px; border-radius: 12px; }
+  .city-readout-name { margin: 0; font-size: 17px; line-height: 20px; text-wrap: balance; overflow-wrap: anywhere; }
+  #panel { top: auto; left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(62px + var(--safe-b)); width: auto; max-height: min(calc(52% - 62px), 420px); transform: translateY(calc(100% + 80px)); border-radius: 20px; }
+}
+
+@media (max-width: 460px) {
+  .city-expanded-controls { gap: 6px; }
+  .city-expand-btn { padding-inline: 10px; gap: 5px; }
+  #collapseBtn .back-detail { display: none; }
+  .panel-head { padding: 10px 8px 10px 14px; }
+  #panel-kind { font-size: 20px; }
+}
+@media (max-width: 355px) {
+  .count { display: none; }
+  #prevBtn { margin-left: auto; }
+  .city-expanded-controls .theme-toggle { --side: 27px; }
+  .city-expanded-controls .theme-toggle svg { padding: 5px; }
+  .city-readout-name { font-size: 16px; }
+  .panel-head .slider-btn { width: 36px; height: 36px; }
+}
+@media (max-width: 310px) {
+  .city-expanded-controls .city-expand-btn svg, .city-readout-num { display: none; }
+  .rail-btn[aria-disabled="false"]::after { width: 6px; }
+}
+
+@media (max-width: 1100px) {
+  .city-stage { height: 360px; height: clamp(320px, 46vh, 520px); height: clamp(320px, 46svh, 520px); }
+}
+
+@media (max-width: 700px) {
+  .city-stage {
+    height: 290px;
+    height: clamp(240px, 42vh, 380px);
+    height: clamp(240px, 42svh, 380px);
+    border-radius: 20px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1100px) {
+  .city-stage { height: calc(100vh - 96px); height: calc(100svh - 96px); min-height: 200px; max-height: 420px; }
+}
+
+/* the full-screen city on a short landscape screen: the panel is a side sheet between the two HUD rows */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --panel-w: min(400px, 48vw); }
+  html.expanded .city-hud-top { top: calc(10px + var(--safe-t)); }
+  html.expanded .city-hud-bottom { bottom: calc(8px + var(--safe-b)); }
+  html.expanded .city-hint { display: none; }
+  .city-active-readout { padding: 8px 12px; border-radius: 12px; }
+  .city-readout-name { font-size: 18px; line-height: 22px; }
+  .zoom { top: calc(56px + var(--safe-t)); }
+  #panel { top: calc(56px + var(--safe-t)); right: calc(8px + var(--safe-r)); max-height: calc(100% - 112px - var(--safe-t) - var(--safe-b)); border-radius: 18px; }
+  .panel-head { padding: 8px 8px 8px 16px; }
+  #panel-kind { font-size: 19px; line-height: 24px; }
+  .panel-head .slider-btn { width: 34px; height: 34px; }
+  .city-landmark-pill, .rail-btn { height: 34px; }
+  #panel-body { padding: 12px 16px 14px; }
+  #panel-body .capability-title, #panel-body .experience-company-role { font-size: 19px; line-height: 23px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 620px) {
+  .count { display: none; }
+  #prevBtn { margin-left: auto; }
+}
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 500px) {
+  .panel-head { padding-inline: 8px; }
+  #panel-kind { font-size: 17px; }
+}
+
+@media (min-width: 1800px) and (min-height: 900px) {
+  :root { --panel-w: 480px; }
+}
+
+@media (min-width: 2200px) {
+  #panel, .zoom { top: calc(88px + var(--safe-t)); }
+  #panel { max-height: calc(100% - 176px - var(--safe-t) - var(--safe-b)); }
+  .city-hud-top, .city-hud-bottom { zoom: 1.2; } /* not the panel, labels or zoom buttons: the city positions those in pixels */
+}
+
+@media (min-width: 3000px) {
+  #panel, .zoom { top: calc(100px + var(--safe-t)); }
+  #panel { max-height: calc(100% - 200px - var(--safe-t) - var(--safe-b)); }
+  .city-hud-top, .city-hud-bottom { zoom: 1.4; } /* not the panel, labels or zoom buttons: the city positions those in pixels */
+}
+
+/* A single little walker on the full map. The figure is a baked Sculta model. */
+.walk-action, .walk-choice, #walkPlan, .walk-notice {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 15px; gap: 7px;
+  color: var(--ink-primary); background: var(--bg-sheet);
+  border: 1px solid var(--stage-hud-border); border-radius: 24px;
+  box-shadow: 0 2px 8px rgba(15, 18, 33, 0.18);
+  font-size: 13px; font-weight: 550; line-height: 18px;
+}
+.walk-action { pointer-events: auto; }
+.walk-action svg { width: 18px; height: 18px; flex: none; }
+#walkBtn {
+  display: none; position: absolute; z-index: 4;
+  right: calc(28px + var(--safe-r)); bottom: calc(110px + var(--safe-b));
+  padding-left: 11px; cursor: grab; touch-action: none; -webkit-touch-callout: none;
+}
+html.expanded:not(.focused) #walkBtn { display: flex; }
+.walker {
+  width: 26px; height: 39px; pointer-events: none;
+  background: url('./walker.webp') center / contain no-repeat;
+}
+#walkBtn[aria-busy] { cursor: progress; }
+@media (hover: hover) and (pointer: fine) {
+  .walk-action:hover { border-color: var(--accent); }
+  #motionBtn:hover, #walkStart:hover { box-shadow: 0 0 0 2px var(--accent-ink); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #walkBtn:hover .walker { transform: translateY(-2px) rotate(7deg); }
+}
+.walk-notice, .walk-choice {
+  position: absolute; bottom: calc(28px + var(--safe-b)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 24px); z-index: 4;
+}
+.walk-notice { bottom: calc(116px + var(--safe-b)); }
+.walk-notice:empty, html:not(.expanded) .walk-notice, html.focused .walk-notice { display: none; }
+
+/* Only one set of controls owns the pointer and the tab order at a time. */
+#stage[data-walk] :is(#labels, .zoom, .city-hud-bottom, #prevBtn, #nextBtn, .count),
+#stage[data-walk]:not([data-walk="dragging"], [data-walk="loading"]) #walkBtn,
+#stage[data-walk="reading"] #walkExit,
+#stage:not([data-walk="walking"]) .walk-controls,
+#stage:not([data-walk="choosing"], [data-walk="dragging"]) :is(.walk-choice, #walkFigure, #walkMarker),
+#stage[data-walk="dragging"] #walkStart { display: none; }
+#stage[data-walk="dragging"] #walkBtn { opacity: 0.45; cursor: grabbing; }
+#stage[data-walk="choosing"] { cursor: crosshair; }
+#walkExit { margin-inline-end: auto; }
+#stage[data-walk="reading"] #closeBtn { margin-left: auto; }
+#stage[data-walk] .city-stage-mist { opacity: 0; }
+.walk-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.walk-choice { padding-right: 5px; gap: 14px; }
+#stage[data-walk="dragging"] .walk-choice { padding-right: 15px; }
+#walkStart {
+  pointer-events: auto; flex: none; min-height: 42px; margin-block: 4px; padding: 0 14px;
+  border-radius: 22px; background: var(--accent); color: #2a231d; font-weight: 600;
+}
+#walkFigure, #walkMarker { position: absolute; top: 0; left: 0; }
+#walkFigure {
+  width: 42px; height: 63px; margin: -71px 0 0 -21px;
+  filter: drop-shadow(0 1px 2px #fff) drop-shadow(0 3px 4px #18121d80);
+}
+#walkFigure.invalid { opacity: 0.65; }
+#walkMarker {
+  width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border: 3px solid white; background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 0 2px #29231d, 0 3px 8px #0005;
+}
+#walkMarker span { display: block; width: 100%; height: 100%; }
+#walkMarker span::before {
+  content: ""; position: absolute; inset: 4px; background: #2a231d;
+  clip-path: polygon(50% 0, 94% 95%, 50% 74%, 6% 95%);
+}
+.walk-controls {
+  position: absolute; inset: auto calc(28px + var(--safe-r)) calc(22px + var(--safe-b)) calc(28px + var(--safe-l));
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end;
+}
+#walkHelp { justify-self: start; max-width: 100%; }
+#walkNearby { grid-column: 2; }
+#walkNearby svg { color: var(--accent-ink); }
+#walkPlan { grid-column: 3; justify-self: end; width: 124px; padding: 6px; border-radius: 15px; background: var(--stage-hud-bg); }
+.walk-roads { fill: none; stroke: var(--ink-muted); stroke-width: 1.8; opacity: 0.8; }
+.walk-water { fill: #5f98a8; }
+.walk-heading { fill: var(--accent); stroke: #2a231d; stroke-width: 1.5; stroke-linejoin: round; }
+#walkPad {
+  display: none; place-items: center; width: 112px; height: 112px; border-radius: 50%;
+  border: 2px solid #fff9; background: #17192e55; box-shadow: 0 2px 8px #17192e44;
+  pointer-events: auto; touch-action: none; -webkit-touch-callout: none;
+}
+#walkPad span { width: 46px; height: 46px; border-radius: 50%; background: #fffaf0ea; box-shadow: 0 2px 6px #17192e55; }
+@media (any-pointer: coarse) {
+  #walkPad { display: grid; }
+  #walkHelp { position: absolute; bottom: calc(100% + 10px); }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  #walkBtn { bottom: calc(67px + var(--safe-b)); right: calc(12px + var(--safe-r)); }
+  #walkPlan { width: 90px; padding: 4px; }
+  #walkExit { padding: 0 10px; white-space: nowrap; gap: 5px; }
+  .walk-controls { inset: auto calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l)); }
+  .walk-choice { bottom: calc(14px + var(--safe-b)); gap: 8px; }
+  #walkHelp { position: absolute; bottom: calc(100% + 10px); display: block; }
+}
+@media (max-width: 500px) {
+  #walkNearby { position: absolute; bottom: calc(100% + 12px); grid-column: 1 / -1; justify-self: center; }
+  #walkHelp { top: calc(70px + var(--safe-t)); bottom: auto; position: fixed; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94%; }
+}
+@media (max-width: 355px) {
+  #walkExit svg { display: none; }
+  .walk-choice { font-size: 12px; }
+}
+/* Scale controls with the existing HUD. Projected points use canvas pixels. */
+@media (min-width: 2200px) {
+  #walkBtn, .walk-controls, .walk-choice, .walk-notice { zoom: 1.2; }
+}
+@media (min-width: 3000px) {
+  #walkBtn, .walk-controls, .walk-choice, .walk-notice { zoom: 1.4; }
+}
