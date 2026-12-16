@@ -680,6 +680,21 @@ html.nogl .nogl-note { display: block; }
 
 .harness-note-title { display: inline; font: inherit; letter-spacing: inherit; color: var(--ink-primary); }
 .harness-note > p { display: inline; }
+.factory-link {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 8px;
+  color: var(--ink-primary);
+  font-size: 15px;
+  line-height: 21px;
+  letter-spacing: -.3px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.factory-link:hover { color: var(--accent-ink); }
 
 /* tools */
 .tools-list {

@@ -14,6 +14,8 @@ function panelTitle(source) {
 
 function panelContent(source) {
   const block = source.cloneNode(true);
+  // The page shows these two neighbours together. In the city each has its own panel.
+  if (source.dataset.stop === 'approach') block.append(document.querySelector('#tooling .factory-link').cloneNode(true));
   // A freshly opened panel must not inherit temporary feedback from the page.
   block.querySelector('.copy-email button')?.classList.remove('copied');
   const status = block.querySelector('.copy-email [role=status]');

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My software factory · Mykyta Fomin</title>
+  <meta name="description" content="How I build a software factory in your repository, decide what AI agents can ship on their own and use real tasks to improve the workflow.">
+  <link rel="canonical" href="https://fomin.works/factory/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="My software factory · Mykyta Fomin">
+  <meta property="og:description" content="How I take a feature from a request to a release and give your team the freedom to switch AI providers.">
+  <meta property="og:url" content="https://fomin.works/factory/">
+  <meta property="og:image" content="https://fomin.works/factory/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="My software factory by Mykyta Fomin, illustrated with an exploded view of the Harness Workshop.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/inter-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    let theme;
+    try { theme = sessionStorage.getItem('portfolio-theme-session'); } catch {}
+    if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+  </script>
+  <link rel="stylesheet" href="factory.css">
+  <script defer src="factory.js"></script>
+</head>
+<body>
+  <a class="skip" href="#story">Skip to the story</a>
+  <header class="masthead wrap">
+    <a class="author" href="../">
+      <svg width="32" height="32" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><use href="../assets/swift.svg#swift"/></svg>
+      Mykyta Fomin
+    </a>
+    <nav aria-label="Portfolio">
+      <a href="../#page">Résumé</a>
+      <a href="../#d-contact">Contact</a>
+      <button class="theme" type="button" aria-label="Night mode" aria-pressed="false" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path class="moon" d="M20.7 14.4A9.1 9.1 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        </svg>
+      </button>
+    </nav>
+  </header>
+  <main id="story">
+    <header class="opening wrap">
+      <div class="intro">
+        <h1>My software factory</h1>
+        <p>I build software with AI agents and take responsibility for what ships. I keep the workflow in your repository so your team can switch providers without starting over.</p>
+        <p>I adapt my factory to the way you already build and release software. If we’re starting from scratch, I design the architecture and take the first feature into production.</p>
+        <a class="read" href="#decisions">Follow one feature
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 2v14m-6-6 6 6 6-6"/></svg>
+        </a>
+      </div>
+      <nav class="plate" aria-label="Inside the workshop">
+        <img src="workshop.webp" width="2400" height="2400" fetchpriority="high" alt="The roof, workshop bays and three orange robot arms of the Harness Workshop from my portfolio city.">
+        <svg viewBox="0 0 660 660" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M38 92H135L180 135H219M5 294H122L154 325H196M37 605H157L201 562V461"/>
+          <circle cx="219" cy="135" r="4"/><circle cx="196" cy="325" r="4"/><circle cx="201" cy="461" r="4"/>
+        </svg>
+        <a href="#decisions">Decisions</a>
+        <a href="#review">Review</a>
+        <a href="#tools">Tools</a>
+      </nav>
+    </header>
+
+    <section class="chapter rooms wrap" id="decisions" aria-labelledby="decisions-title">
+      <h2 id="decisions-title">One ticket, five rooms</h2>
+      <div class="prose">
+        <p>“Email me the sales report every Monday.” Once I know which orders count, I give the builder and reviewer the same brief in separate rooms. They compare notes after the reviewer has checked the email.</p>
+      </div>
+      <div class="room-picker" hidden>
+        <div class="access">
+          <label for="viewer">View as</label>
+          <span class="viewer-choice">
+            <select id="viewer" aria-describedby="room-count">
+              <option value="mykyta">Mykyta Fomin</option>
+              <option value="analyst">Analyst</option>
+              <option value="builder">Builder</option>
+              <option value="reviewer">Reviewer</option>
+              <option value="evaluator">Evaluator</option>
+            </select>
+          </span>
+          <span id="room-count" role="status"></span>
+        </div>
+        <div class="room-list" role="tablist" aria-label="Conversations" aria-orientation="vertical">
+          <button type="button" id="tab-brief" role="tab" aria-selected="false" aria-controls="room-brief">
+            <span class="faces"><img src="buzz/analyst.png" width="32" height="32" alt=""></span>
+            <span>Brief<span class="task-label"> the team</span><small>Analyst</small></span>
+          </button>
+          <button type="button" id="tab-build" role="tab" aria-selected="false" aria-controls="room-build">
+            <span class="faces"><img src="buzz/builder.png" width="32" height="32" alt=""></span>
+            <span>Build<span class="task-label"> the scheduler</span><small>Builder</small></span>
+          </button>
+          <button type="button" id="tab-review" role="tab" aria-selected="false" aria-controls="room-review">
+            <span class="faces"><img src="buzz/reviewer.png" width="32" height="32" alt=""></span>
+            <span>Review<span class="task-label"> the totals</span><small>Reviewer</small></span>
+          </button>
+          <button type="button" id="tab-release" role="tab" aria-selected="false" aria-controls="room-release">
+            <span class="faces"><img src="buzz/builder.png" width="32" height="32" alt=""><img src="buzz/reviewer.png" width="32" height="32" alt=""></span>
+            <span>Release<span class="task-label"> decision</span><small>Builder &amp; Reviewer</small></span>
+          </button>
+          <button type="button" id="tab-eval" role="tab" aria-selected="false" aria-controls="room-eval">
+            <span class="faces"><img src="buzz/evaluator.png" width="32" height="32" alt=""></span>
+            <span>Improve<span class="task-label"> the workflow</span><small>Evaluator</small></span>
+          </button>
+        </div>
+      </div>
+      <div class="conversations">
+        <div class="conversation" id="room-brief" data-readers="mykyta analyst">
+          <div class="chat-frame">
+            <div class="chat-head">
+              <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3"/></svg>report-brief</h3>
+              <a class="open-window" href="buzz/brief-window-light.png" data-night="buzz/brief-window-dark.png" aria-label="Full window in Buzz for report-brief">Full window<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></a>
+            </div>
+            <picture class="chat-shot">
+              <source media="(max-width: 485px)" srcset="buzz/brief-small-light.png" data-night="buzz/brief-small-dark.png">
+              <source media="(max-width: 640px), (min-width: 801px) and (max-width: 1040px)" srcset="buzz/brief-medium-light.png" data-night="buzz/brief-medium-dark.png">
+              <img src="buzz/brief-wide-light.png" data-night="buzz/brief-wide-dark.png" width="599" height="242" alt="Buzz conversation between Mykyta and Analyst. Transcript below.">
+            </picture>
+            <details class="transcript">
+              <summary>Read as text</summary>
+              <dl>
+                <dt>Mykyta Fomin</dt><dd>Sales wants the weekly report in their inbox every Monday.</dd>
+                <dt>Analyst</dt><dd>A sale comes in on Saturday. Does it go in Monday’s email?</dd>
+                <dt>Mykyta Fomin</dt><dd>I checked with Sales. They close on Friday, Warsaw time. Saturday goes in the next report.</dd>
+              </dl>
+            </details>
+          </div>
+          <p class="room-note">I check the cutoff with the people who use the report. The choice of scheduler is mine.</p>
+        </div>
+        <div class="conversation" id="room-build" data-readers="mykyta builder">
+          <div class="chat-frame">
+            <div class="chat-head">
+              <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3"/></svg>report-build</h3>
+              <a class="open-window" href="buzz/build-window-light.png" data-night="buzz/build-window-dark.png" aria-label="Full window in Buzz for report-build">Full window<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></a>
+            </div>
+            <picture class="chat-shot">
+              <source media="(max-width: 485px)" srcset="buzz/build-small-light.png" data-night="buzz/build-small-dark.png">
+              <source media="(max-width: 640px), (min-width: 801px) and (max-width: 1040px)" srcset="buzz/build-medium-light.png" data-night="buzz/build-medium-dark.png">
+              <img src="buzz/build-wide-light.png" data-night="buzz/build-wide-dark.png" width="599" height="294" alt="Buzz conversation between Mykyta and Builder. Transcript below.">
+            </picture>
+            <details class="transcript">
+              <summary>Read as text</summary>
+              <dl>
+                <dt>Mykyta Fomin</dt><dd>Send Friday’s numbers to the test inbox. One email per team.</dd>
+                <dt>Builder</dt><dd>The scheduler retries. I’ll use the run ID to catch duplicates.</dd>
+                <dt>Mykyta Fomin</dt><dd>A retry gets a new ID. Use the team and the reporting week.</dd>
+                <dt>Builder</dt><dd>Tried two different run IDs. One email in the inbox.</dd>
+              </dl>
+            </details>
+          </div>
+          <p class="room-note">I want one email for the week, however many times the job runs.</p>
+        </div>
+        <div class="conversation" id="room-review" data-readers="mykyta reviewer">
+          <div class="chat-frame">
+            <div class="chat-head">
+              <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3"/></svg>report-review</h3>
+              <a class="open-window" href="buzz/review-window-light.png" data-night="buzz/review-window-dark.png" aria-label="Full window in Buzz for report-review">Full window<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></a>
+            </div>
+            <picture class="chat-shot">
+              <source media="(max-width: 485px)" srcset="buzz/review-small-light.png" data-night="buzz/review-small-dark.png">
+              <source media="(max-width: 640px), (min-width: 801px) and (max-width: 1040px)" srcset="buzz/review-medium-light.png" data-night="buzz/review-medium-dark.png">
+              <img src="buzz/review-wide-light.png" data-night="buzz/review-wide-dark.png" width="599" height="337" alt="Buzz conversation between Mykyta and Reviewer. Transcript below.">
+            </picture>
+            <details class="transcript">
+              <summary>Read as text</summary>
+              <dl>
+                <dt>Mykyta Fomin</dt><dd>Here’s the brief and the build. What landed in the inbox?</dd>
+                <dt>Reviewer</dt><dd>I put an €80 sale through on Friday at 23:59 and a €20 sale two minutes later.</dd>
+                <dt>Mykyta Fomin</dt><dd>Warsaw time?</dd>
+                <dt>Reviewer</dt><dd>Yes. €80 this Monday, €20 the next. The retry didn’t send a second copy.</dd>
+              </dl>
+            </details>
+          </div>
+          <p class="room-note">The reviewer gets the brief and a working build. The builder’s notes stay private.</p>
+        </div>
+        <div class="conversation" id="room-release" data-readers="mykyta builder reviewer">
+          <div class="chat-frame">
+            <div class="chat-head">
+              <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3"/></svg>release-desk</h3>
+              <a class="open-window" href="buzz/release-window-light.png" data-night="buzz/release-window-dark.png" aria-label="Full window in Buzz for release-desk">Full window<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></a>
+            </div>
+            <picture class="chat-shot">
+              <source media="(max-width: 485px)" srcset="buzz/release-small-light.png" data-night="buzz/release-small-dark.png">
+              <source media="(max-width: 640px), (min-width: 801px) and (max-width: 1040px)" srcset="buzz/release-medium-light.png" data-night="buzz/release-medium-dark.png">
+              <img src="buzz/release-wide-light.png" data-night="buzz/release-wide-dark.png" width="599" height="264" alt="Buzz conversation between Mykyta and Builder &amp; Reviewer. Transcript below.">
+            </picture>
+            <details class="transcript">
+              <summary>Read as text</summary>
+              <dl>
+                <dt>Builder</dt><dd>The template’s ready. Can I switch to the customer list?</dd>
+                <dt>Reviewer</dt><dd>I checked the totals and delivery count. I haven’t checked who’s on that list.</dd>
+                <dt>Mykyta Fomin</dt><dd>Ship the template. Keep the test inbox until I’ve checked the recipients.</dd>
+              </dl>
+            </details>
+          </div>
+          <p class="room-note">The builder and reviewer meet here. I decide what goes live.</p>
+        </div>
+        <div class="conversation" id="room-eval" data-readers="mykyta evaluator">
+          <div class="chat-frame">
+            <div class="chat-head">
+              <h3><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3"/></svg>factory-lab</h3>
+              <a class="open-window" href="buzz/eval-window-light.png" data-night="buzz/eval-window-dark.png" aria-label="Full window in Buzz for factory-lab">Full window<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></a>
+            </div>
+            <picture class="chat-shot">
+              <source media="(max-width: 485px)" srcset="buzz/eval-small-light.png" data-night="buzz/eval-small-dark.png">
+              <source media="(max-width: 640px), (min-width: 801px) and (max-width: 1040px)" srcset="buzz/eval-medium-light.png" data-night="buzz/eval-medium-dark.png">
+              <img src="buzz/eval-wide-light.png" data-night="buzz/eval-wide-dark.png" width="599" height="316" alt="Buzz conversation between Mykyta and Evaluator. Transcript below.">
+            </picture>
+            <details class="transcript">
+              <summary>Read as text</summary>
+              <dl>
+                <dt>Evaluator</dt><dd>We set up a fake Monday in two different tests. Can I give them a shared clock?</dd>
+                <dt>Mykyta Fomin</dt><dd>Try it on both jobs. Keep the checks the same.</dd>
+                <dt>Evaluator</dt><dd>Both passed with separate clocks and again with one shared clock.</dd>
+                <dt>Mykyta Fomin</dt><dd>Open a pull request. I’ll review the change to the test kit.</dd>
+              </dl>
+            </details>
+          </div>
+          <p class="room-note">The evaluator can propose a better way to run the tests. I review that change separately.</p>
+        </div>
+      </div>
+      <p class="staging">I recreated these conversations in Buzz with sample orders. Switch roles to see the rooms each agent could read.</p>
+    </section>
+
+    <dialog id="buzz-window" aria-labelledby="window-title">
+      <div class="window-bar">
+        <h3 id="window-title">Buzz</h3>
+        <button type="button" id="zoom-window" aria-pressed="false">Actual size</button>
+        <button type="button" id="close-window" aria-label="Close screenshot" autofocus>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 4 12 12M4 16 16 4"/></svg>
+        </button>
+      </div>
+      <div class="window-body" tabindex="0" role="region" aria-label="Full screenshot"></div>
+    </dialog>
+
+    <section class="workshop" id="review" aria-labelledby="review-title">
+      <div class="wrap spread">
+        <div class="prose">
+          <h2 id="review-title">What I leave running overnight</h2>
+          <p>I turn the Saturday sale into an acceptance test. When I mark the ticket ready, the factory gives the coding agent an isolated workspace with sample orders and a test inbox.</p>
+          <p>The agent can send emails there all night. CI checks the totals and counts how many copies arrived. The agent can try again up to a limit I set. It can’t edit the acceptance test or approve its own work.</p>
+          <p>I start my review with what’s still unverified. A template change I can roll back might go out automatically. A new recipient list needs my sign-off.</p>
+        </div>
+        <figure>
+          <div class="comparison">
+            <img src="../assets/landmarks/tooling-dark.webp" alt="The workshop at night, with the work lights on over the three bays." width="640" height="400" loading="lazy">
+            <img class="day" src="../assets/landmarks/tooling-light.webp" alt="The same workshop in daylight, seen from above." width="640" height="400" loading="lazy">
+            <div class="divider" hidden>
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m16 15-5 5 5 5m8-10 5 5-5 5"/></svg>
+            </div>
+            <input id="light" type="range" min="0" max="100" value="44" aria-label="Daylight visible in the workshop comparison" hidden>
+          </div>
+          <figcaption>
+            <button type="button" data-light="100" hidden>Day</button>
+            <a href="../#tooling">Visit the workshop</a>
+            <button type="button" data-light="0" hidden>Night</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Your team owns the factory</h2>
+      <div class="prose">
+        <p>I like being able to replace the agent that writes the code and keep the one that reviews it. That’s one reason I built my own tools to coordinate Claude Code, Codex and pi.</p>
+        <p>My factory is repo-native. Your team keeps the workflow in Git alongside the application, including the permissions for each job and the rules for release. You can review changes to the factory and roll them back just like any other code change.</p>
+        <p>When you switch providers, I adapt how the new agent connects to your tools. Your workflow stays in place and the same tests run in CI.</p>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="together" aria-labelledby="together-title">
+      <h2 id="together-title">How I improve the factory itself</h2>
+      <div class="prose">
+        <p>I can trace a ticket all the way to production, including the tools each agent used and where a person had to step in. On Monday I check that the email arrived exactly once, with Friday’s figures.</p>
+        <p>An evaluator looks for work we keep doing from scratch. In this example, two jobs need to simulate Monday morning. The evaluator can propose a shared test clock and open a pull request.</p>
+        <p>I can have the factory replay past tickets with and without the proposed change. Both runs start from the same commit. The agent proposing the change can’t alter the checks that score it.</p>
+        <p>To decide which version to keep, I compare how often each one passes on the first try and what it costs to get a change accepted. That includes retries and my own review time.</p>
+        <a class="read" href="../#d-contact">Talk to me about your project
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="../#d-approach">Mykyta Fomin · How I work</a>
+    <a href="../media/mykyta-fomin-cv.pdf" download>Download CV</a>
+  </footer>
+</body>
+</html>

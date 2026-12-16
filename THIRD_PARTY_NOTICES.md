@@ -6,6 +6,12 @@ Paths refer to this repository. Everything under `dist/` is published at the sam
 
 ## Software
 
+### Buzz 1.0.19
+
+The images in `dist/factory/buzz/` show conversations staged in a local [Buzz](https://github.com/block/buzz) workspace. The screenshots come from the [Buzz web client](https://github.com/block/buzz-app/tree/v1.0.19). Its [Bitties plugin](https://github.com/block/buzz-app/tree/v1.0.19/src/bundled/bitties) generated the four agent avatars. The Fomin mark and example dialogue belong to this portfolio.
+
+Buzz is a project of Block, Inc. and contributors. See the [Apache 2.0 licence](https://github.com/block/buzz-app/blob/v1.0.19/LICENSE) and [upstream credits](https://github.com/block/buzz-app/blob/v1.0.19/NOTICE.md).
+
 ### Three.js r169 (0.169.0)
 
 - Files: `dist/assets/vendor/three.module.min.js`, `GLTFLoader.js`, `BufferGeometryUtils.js`, `RGBELoader.js`. The import paths in the addon files point to the local Three.js module.

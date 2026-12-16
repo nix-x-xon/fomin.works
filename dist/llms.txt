@@ -54,19 +54,19 @@ I led a team of writers and managed content and SEO for online stores, news site
 
 ### Understand the problem.
 
-I ask people how they do the work and look at the data they use. Then I write down what the system needs to do.
+We walk through a real example and agree on what should happen.
 
 ### Build with agents.
 
-I give coding agents clear instructions, choose their tools and set limits on what they can change.
+I choose the approach and decide what each agent can change.
 
 ### Test against the requirements.
 
-I review the code and run automated tests against the requirements we agreed on.
+I review the code and turn our example into a test your team can run again.
 
 ### How I coordinate coding agents.
 
-I built a tool to coordinate agents across Claude Code, Codex and pi. For each task, I decide what the agent should do and how I’ll check its work. I review the code changes and test results to see what needs a closer look.
+I built a tool that works with Claude Code, Codex and pi. I keep the project rules and tests in the repository so your team can switch providers.
 
 ## Tools
 
